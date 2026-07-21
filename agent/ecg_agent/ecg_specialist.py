@@ -2,7 +2,7 @@
 
 Replaces the CSV mock — same contract as ``specialist.consult_specialist``:
 one window id in, one free-text ``description`` out. The structured GT label is
-returned SEPARATELY (``gt``) for benchmark scoring only; the graph must never
+returned SEPARATELY (``gt``) for offline scoring only; the graph must never
 read it (the agent has to derive the class itself).
 
 Preprocessing is delegated to the exact training dataset
@@ -10,7 +10,7 @@ Preprocessing is delegated to the exact training dataset
 Generation uses the validated decoding config (greedy, min_new_tokens=100,
 max_new_tokens=450) that fixed the premature-EOS truncation.
 
-Descriptions are cached to disk (``ECG_SPEC_CACHE``) so the benchmark and repeated
+Descriptions are cached to disk (``ECG_SPEC_CACHE``) so repeated
 agent runs do not re-invoke the 7B model.
 """
 
@@ -155,6 +155,6 @@ def consult_specialist(window: str, use_cache: bool = True) -> dict:
 
 
 def known_windows(limit: Optional[int] = None) -> list:
-    """Window ids available in the description cache (handy for benchmark demos)."""
+    """Window ids available in the description cache."""
     ids = sorted(_load_cache().keys())
     return ids[:limit] if limit else ids

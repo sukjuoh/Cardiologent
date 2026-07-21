@@ -43,8 +43,8 @@ SEVERITY = ("Rank findings by danger, not by how often they appear. Life-threate
 # complementary fusion: ECG for morphology/chamber, PPG for sustained irregularity/hemodynamics; AF resolved by pattern.
 MODALITY = ("ECG and PPG are complementary — PPG is NOT a lesser ECG. ECG decides morphology and chamber: QRS width "
             "(VT vs SVT/MAT) and premature-beat origin (PVC vs PAC). PPG is the stronger signal for SUSTAINED "
-            "irregularity and hemodynamics: a continuous irregularly-irregular pulse reliably indicates AF, which the "
-            "ECG's beat-by-beat read often MISSES (mislabeling it MAT or PVC). On an AF-vs-ectopy disagreement, decide "
+            "irregularity and hemodynamics: a continuous irregularly-irregular pulse is consistent with AF, a pattern a "
+            "beat-by-beat ECG read can also register as MAT or PVC. On an AF-vs-ectopy disagreement, decide "
             "by the PPG's own confidence and irregularity pattern: high-confidence, continuous, NO-repeating-pattern "
             "irregularity = real AF (accept it even over an ECG 'MAT/PVC' call); moderate/low-confidence AF with a "
             "REPEATING short-long / bigeminy pattern = a false-positive from frequent ectopy (take the ECG's PAC/PVC). "
