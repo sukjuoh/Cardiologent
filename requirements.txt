@@ -1,0 +1,15 @@
+# agent
+numpy
+scipy
+requests
+openai
+langgraph
+scikit-learn      # RAG (guideline retrieval)
+
+# specialist (training)
+torch
+pytorch_lightning
+transformers
+matplotlib
+Pillow
+pyyaml

@@ -1,0 +1,21 @@
+# data and model weights live on the HuggingFace Hub, not in git
+data/
+qa/
+hf/
+*.npz
+*.parquet
+*.ckpt
+*.pth
+
+# build/run artifacts
+__pycache__/
+*.pyc
+*.log
+*.pid
+hf_build.log
+hf_upload.log
+build_data.log
+
+# local env
+.env
+.venv/
