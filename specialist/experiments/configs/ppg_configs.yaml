@@ -1,0 +1,86 @@
+# =============================================================================
+# Cardiologent specialist configuration
+#   stage 1: self-supervised time-series encoder pretraining (masked MSE)
+#   stage 2: LLaVA-1.5-7B multimodal QA (PPG/ECG arrhythmia reasoning)
+#   Only keys the code actually reads are kept. Numbers match the released
+#   training setup (target_length 1024, patch 16, ...).
+# =============================================================================
+
+# 1. Time-series encoder (trained in stage 1, frozen and reused in stage 2)
+ts_config:
+  d_model: 512
+  d_state: 16             # (dead: Mamba leftover -- kept for constructor signature)
+  d_conv: 3               # (dead: same)
+  d_proj: 256             # encoder output projection dim
+  patch_size: 16
+  num_query_tokens: 1
+  num_layers: 6
+  num_heads: 8
+  d_ff_dropout: 0.3
+  use_rope: true          # Rotary Position Embedding
+  activation: "gelu"
+  num_features: 1         # univariate signal
+  exp_ratio: 4
+  target_length: 1024     # encoder input length (after interpolation)
+  mask_ratio: 0.75        # MAE masking ratio
+
+# Stage-1 encoder weights. Overridden by `train_stage2.py --encoder` and, at
+# inference, by the agent's PPG_ENCODER / ECG_ENCODER (defaults below match the
+# HuggingFace weight layout: weights/{ppg,ecg}_specialist/stage1_encoder.ckpt).
+pretrained_tsmodel_path: ../weights/ppg_specialist/stage1_encoder.ckpt
+
+# 2. LLaVA (stage 2)
+llm_config:
+  model_name: "llava-hf/llava-1.5-7b-hf"
+  token: ""
+  enable_ts_train: False   # encoder frozen
+  mixed_precision: True    # bf16
+  max_batch_size: 20
+  patch_size: 16
+  d_model: 512
+  d_proj: 256
+  perceiver_type: "simple" # "simple" (linear) | "attention" (cross-attn)
+  num_query_tokens: 64
+  # signal_type (ppg|ecg) is injected by train_stage2.py --modality, and by the
+  # agent's specialist module at inference time.
+
+# 3. Training hyperparameters
+exp_params:
+  lr:
+    stage1: 0.0001
+    stage2: 0.000005
+  linear_warmup_rate: 0.1
+
+trainer_params:
+  batch_size:
+    stage1: 4096
+    stage2: 1
+  max_epochs:
+    stage1: 100          # stage 1 is epoch-based
+  max_steps:
+    stage2: 200000       # stage 2 is step-based (global batch 2 -> ~3.15 epochs) + LR schedule
+  val_check_interval:
+    stage1: 100
+    stage2: 100000       # validate + checkpoint every 100k steps
+
+# 4. VitalDB arrhythmia VQA dataset (stage 2)
+#    channel/jsonl_dir/image_dir/cache_dir are set by train_stage2.py --modality.
+#    In the released layout the QA lives in qa/specialist_qa_{ppg,ecg}.jsonl and
+#    the waveforms in data/windows/ (see README).
+vitaldb_data:
+  jsonl_dir: "qa"
+  npz_dir: "data/windows"
+  val_ratio: 0.1
+  test_ratio: 0.1
+  seed: 42
+  max_per_caseid: null
+
+# 5. Signal length (read by the stage-1 dataloader and model)
+ppg_data:
+  target_length: 1024
+  max_seq_length: 1152
+
+# 6. Stage-1 reconstruction loss weights
+loss:
+  reconstruction_loss_weight: 1.0
+  anomaly_detection_loss_weight: 1.0   # read by loss.py (leftover, no training effect)

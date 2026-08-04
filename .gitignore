@@ -2,10 +2,14 @@
 data/
 qa/
 hf/
+weights/
 *.npz
 *.parquet
 *.ckpt
 *.pth
+
+# specialist description cache (regenerated on demand)
+*_specialist_cache.jsonl
 
 # build/run artifacts
 __pycache__/

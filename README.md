@@ -18,6 +18,15 @@ the HuggingFace Hub:
 specialist/   two-stage waveform specialist (self-supervised encoder + multimodal LLM)
 agent/        the diagnostic agent (per-modality agents -> fusion -> patient)
 scripts/      dataset packaging / HF upload helpers
+weights/      downloaded specialist checkpoints (not in git — see below)
+```
+
+Download the specialist checkpoints once; the agent looks for them here by default:
+
+```bash
+huggingface-cli download sukju/cardiologent_ppg_specialist --local-dir weights/ppg_specialist
+huggingface-cli download sukju/cardiologent_ecg_specialist --local-dir weights/ecg_specialist
+# each contains stage1_encoder.ckpt (encoder) and stage2_llm.ckpt (multimodal LLM)
 ```
 
 ---
@@ -98,7 +107,9 @@ guidelines.
 ```
 agent/
 ├── ecg_agent/       ECG window agent (specialist -> tools -> debate -> devil -> critic)
+│   └── ecg_specialist.py   loads + runs the stage-2 ECG specialist
 ├── ppg_agent/       PPG window agent (same shape, pulse-specific tools)
+│   └── specialist.py       loads + runs the stage-2 PPG specialist
 ├── fuse_agent.py    window-level fusion of ECG + PPG -> class + T1/T2/T3
 ├── patient_agent.py patient-level aggregation over per-window diagnoses + RAG
 └── run_agent.py     single sequential entry point for all four cases
@@ -134,6 +145,23 @@ export OPENAI_API_KEY=...             # a dummy value is fine for a local server
 export PPG_AGENT_MODEL=Qwen/Qwen2.5-72B-Instruct-AWQ
 export PPG_RAW_DIR=/path/to/window/npz      # {window_id}.npz signals
 ```
+
+Each window agent consults its own frozen specialist, loaded from `weights/`
+(one GPU-resident 7B model per modality). Paths are overridable:
+
+```bash
+export PPG_CKPT=weights/ppg_specialist/stage2_llm.ckpt
+export PPG_ENCODER=weights/ppg_specialist/stage1_encoder.ckpt
+export ECG_CKPT=weights/ecg_specialist/stage2_llm.ckpt
+export ECG_ENCODER=weights/ecg_specialist/stage1_encoder.ckpt
+export PPG_SPEC_CACHE=ppg_specialist_cache.jsonl   # descriptions cached per window
+```
+
+The specialist is asked the same question it was trained on: for a window in the
+released QA the stored question is reused, otherwise the canonical prompt is used.
+Only the free-text description is returned to the orchestrator — the class label
+is never passed through, so the agent has to derive the diagnosis from the
+description plus its deterministic tools.
 
 ### Output
 

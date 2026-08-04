@@ -6,7 +6,7 @@ openai
 langgraph
 scikit-learn      # RAG (guideline retrieval)
 
-# specialist (training)
+# specialist (training, and agent-side inference)
 torch
 pytorch_lightning
 transformers
